@@ -3,15 +3,16 @@ import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import CircularProgress from "@mui/material/CircularProgress";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
-import Typography from '@mui/material/Typography';
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
 
 function CategoriasChistes() {
   const [categoria, setCategoria] = useState("");
-  const [categorias, setCategorias] = useState(["food", "sports"]);
+  const [categorias, setCategorias] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -19,41 +20,43 @@ function CategoriasChistes() {
     setCategoria(event.target.value);
   };
 
+  const fetchCategorias = () => {
+    setIsLoading(true);
+  };
+
   useEffect(() => {
-    if (isLoading) {
-      async function fetchData() {
-        try {
-          const response = await fetch(
-            "https://dog.ceo/api/breeds/image/random",
-          );
-          if (response.ok) {
-            const dog = await response.json();
-            setImageUrl(dog.message);
-            setError(null);
-            setIsLoading(false);
-          } else {
-            setError(
-              "Hubo un error al obtener el perrito. Error del servidor.",
-            );
-          }
-        } catch (error) {
-          setError(
-            "No pudimos hacer la solicitud para obtener el perrito. Error de red.",
-          );
+    async function fetchData() {
+      try {
+        const response = await fetch("https://api.chucknorris.io/jokes/categories");
+        if (response.ok) {
+          const arrayCategorias = await response.json();
+          setCategorias(arrayCategorias);
+          setError(null);
+          setIsLoading(false);
+        } else {
+          setError("Hubo un error al obtener las categorias. Error del servidor.");
         }
+      } catch (error) {
+        setError(
+          "No pudimos hacer la solicitud para obtener las categorias. Error de red.",
+        );
       }
+    }
+
+    if (isLoading) {
       fetchData();
     }
   }, [isLoading]);
 
   if (error) {
     return (
-      <Paper elevation={3}>
-      <Typography variant="h6" gutterBottom>
-       {error}
-      </Typography>
-        
-        <button onClick={fetchRandomDog}>Volver a intentarlo</button>
+      <Paper elevation={3} sx={{p:4}}>
+        <Typography variant="h6" gutterBottom>
+          {error}
+        </Typography>
+        <Button variant="contained" onClick={fetchCategorias}>
+          Volver a intentarlo
+        </Button>
       </Paper>
     );
   }
