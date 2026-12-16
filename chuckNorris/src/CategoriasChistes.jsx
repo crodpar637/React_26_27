@@ -10,7 +10,7 @@ import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 
-function CategoriasChistes() {
+function CategoriasChistes({changeCategoria}) {
   const [categoria, setCategoria] = useState("");
   const [categorias, setCategorias] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -18,6 +18,7 @@ function CategoriasChistes() {
 
   const handleChange = (event) => {
     setCategoria(event.target.value);
+    changeCategoria(event.target.value); // Elevar el estado
   };
 
   const fetchCategorias = () => {
@@ -27,7 +28,7 @@ function CategoriasChistes() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const response = await fetch("https://api.chucknorris.io/jokes/categories");
+        const response = await fetch(`https://api.chucknorris.io/jokes/random?category=${categoria}`);
         if (response.ok) {
           const arrayCategorias = await response.json();
           setCategorias(arrayCategorias);
