@@ -1,4 +1,3 @@
-import * as React from "react";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
@@ -10,7 +9,7 @@ import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 
-function CategoriasChistes({changeCategoria}) {
+function CategoriasChistes({ changeCategoria }) {
   const [categoria, setCategoria] = useState("");
   const [categorias, setCategorias] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -22,25 +21,31 @@ function CategoriasChistes({changeCategoria}) {
   };
 
   const fetchCategorias = () => {
+    setError(null);
     setIsLoading(true);
   };
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const response = await fetch(`https://api.chucknorris.io/jokes/random?category=${categoria}`);
+        const response = await fetch(
+          "https://api.chucknorris.io/jokes/categories",
+        );
         if (response.ok) {
           const arrayCategorias = await response.json();
+
           setCategorias(arrayCategorias);
           setError(null);
-          setIsLoading(false);
+
         } else {
           setError("Hubo un error al obtener las categorias. Error del servidor.");
         }
-      } catch (error) {
+      } catch {
         setError(
-          "No pudimos hacer la solicitud para obtener las categorias. Error de red.",
+          "No pudimos hacer la solicitud para obtener las categorias. Error de red",
         );
+      } finally {
+        setIsLoading(false);
       }
     }
 
@@ -51,7 +56,7 @@ function CategoriasChistes({changeCategoria}) {
 
   if (error) {
     return (
-      <Paper elevation={3} sx={{p:4}}>
+      <Paper elevation={3} sx={{ p: 4 }}>
         <Typography variant="h6" gutterBottom>
           {error}
         </Typography>

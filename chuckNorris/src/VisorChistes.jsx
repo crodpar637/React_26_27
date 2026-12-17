@@ -12,36 +12,38 @@ function VisorChistes() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-
-  function changeCategoria(categoria){
+  function changeCategoria(categoria) {
     setCategoria(categoria);
+    setError(null);
     setIsLoading(true);
   }
 
   function fetchChiste() {
+    setError(null);
     setIsLoading(true);
   }
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const response = await fetch(
-          "https://api.chucknorris.io/jokes/random",
-        );
+        const url = categoria
+          ? `https://api.chucknorris.io/jokes/random?category=${encodeURIComponent(categoria)}`
+          : "https://api.chucknorris.io/jokes/random";
+        const response = await fetch(url);
         if (response.ok) {
           const datos = await response.json();
+
           setChiste(datos.value);
           setError(null);
-          setIsLoading(false);
         } else {
-          setError(
-            "Hubo un error al obtener el chiste. Error del servidor.",
-          );
+          setError("Hubo un error al obtener el chiste. Error del servidor.");
         }
-      } catch (error) {
+      } catch {
         setError(
           "No pudimos hacer la solicitud para obtener el chiste. Error de red.",
         );
+      } finally {
+        setIsLoading(false);
       }
     }
 
@@ -62,6 +64,7 @@ function VisorChistes() {
       </Paper>
     );
   }
+
   return (
     <>
       <Typography variant="h6" gutterBottom>
